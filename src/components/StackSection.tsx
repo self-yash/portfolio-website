@@ -22,7 +22,7 @@ function SkillBar({ name, sub, value, isCyan, delay = 0 }: { name: string, sub?:
           {sub && (
             <span className="text-[#757575]/80 font-normal ml-1.5 font-['Geist',sans-serif] inline-flex items-center">
               |{' '}
-              {sub.includes("Platinum 2") ? (
+              {sub.includes("Platinum 3") ? (
                 <span className="relative group/peak inline-flex items-center ml-1 cursor-default">
                   <span className="text-[#757575]/80 font-normal">{sub}</span>
                   {/* Tooltip pop matching reference with #242429 and smooth rounded arrow */}
@@ -176,7 +176,7 @@ export default function StackSection() {
             <SkillBar name="Figma" value={85} delay={0.15} />
             <SkillBar name="Genshin Impact" sub="AR60" value={100} delay={0.2} />
             <SkillBar name="Python" value={70} delay={0.25} />
-            <SkillBar name="Valorant" sub="Platinum 2" value={60} isCyan delay={0.3} />
+            <SkillBar name="Valorant" sub="Platinum 3" value={64} isCyan delay={0.3} />
             <SkillBar name="Firebase" value={80} delay={0.35} />
             <SkillBar name="Git" value={75} delay={0.4} />
           </div>
