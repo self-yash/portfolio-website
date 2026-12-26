@@ -45,6 +45,55 @@ export interface LanyardProps {
   isHeroActive?: boolean;
 }
 
+interface LanyardErrorBoundaryState {
+  hasError: boolean;
+  retryCount: number;
+}
+
+class LanyardErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  LanyardErrorBoundaryState
+> {
+  private retryTimer: number | null = null;
+
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, retryCount: 0 };
+  }
+
+  static getDerivedStateFromError(): Partial<LanyardErrorBoundaryState> {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    if (this.state.retryCount >= 3) return;
+    const delay = 1500 * Math.pow(2, this.state.retryCount);
+    if (this.retryTimer) window.clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => {
+      try {
+        useGLTF.clear(cardGLB);
+      } catch {
+        // ignore cache clear issues
+      }
+      this.setState((prev) => ({
+        hasError: false,
+        retryCount: prev.retryCount + 1,
+      }));
+    }, delay);
+  }
+
+  componentWillUnmount() {
+    if (this.retryTimer) window.clearTimeout(this.retryTimer);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return <React.Fragment key={this.state.retryCount}>{this.props.children}</React.Fragment>;
+  }
+}
+
 const Lanyard = React.memo(function Lanyard({
   position = [0, 0, 30],
   gravity = [0, -40, 0],
@@ -81,12 +130,13 @@ const Lanyard = React.memo(function Lanyard({
 
   return (
     <div className={`lanyard-wrapper ${className}`.trim()} style={style}>
-      <Canvas
-        camera={{ position: position, fov: fov }}
-        dpr={[1, isMobile ? 1.5 : 2]}
-        gl={{ alpha: transparent }}
-        onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
-      >
+      <LanyardErrorBoundary>
+        <Canvas
+          camera={{ position: position, fov: fov }}
+          dpr={[1, isMobile ? 1.5 : 2]}
+          gl={{ alpha: transparent }}
+          onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
+        >
         <Suspense fallback={null}>
           <ambientLight intensity={Math.PI} />
           <Physics gravity={gravity} timeStep={isMobile ? 1 / 30 : 1 / 60} paused={!isHeroActive}>
@@ -131,7 +181,8 @@ const Lanyard = React.memo(function Lanyard({
             />
           </Environment>
         </Suspense>
-      </Canvas>
+        </Canvas>
+      </LanyardErrorBoundary>
     </div>
   );
 });

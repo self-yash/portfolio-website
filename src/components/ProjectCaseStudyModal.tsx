@@ -223,7 +223,7 @@ export const ProjectCaseStudyModal: React.FC<ProjectCaseStudyModalProps> = ({
                     <h2
                       ref={titleRef}
                       id="case-study-title"
-                      className="text-3xl sm:text-4xl md:text-[44px] font-['Cal_Sans',sans-serif] font-normal tracking-tight text-black leading-[1.05]"
+                      className="text-3xl sm:text-4xl md:text-[40px] font-['Geist',sans-serif] font-medium tracking-tight text-black leading-tight"
                     >
                       {project.title}
                     </h2>

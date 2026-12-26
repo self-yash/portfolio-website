@@ -70,16 +70,21 @@ interface AboutSectionProps {
 
 function getIstGreeting(): string {
   try {
-    const hourStr = new Intl.DateTimeFormat('en-GB', {
+    const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Kolkata',
       hour: '2-digit',
+      minute: '2-digit',
       hour12: false,
-    }).format(new Date());
-    const hour = parseInt(hourStr, 10);
-    if (hour >= 5 && hour < 12) return 'Good Morning!';
-    if (hour >= 12 && hour < 17) return 'Good Afternoon!';
-    if (hour >= 17 && hour < 21) return 'Good Evening!';
-    return 'Good Night!';
+    }).formatToParts(new Date());
+    const rawHour = parseInt(parts.find((p) => p.type === 'hour')?.value ?? '12', 10);
+    const hour = rawHour === 24 ? 0 : rawHour;
+    const minute = parseInt(parts.find((p) => p.type === 'minute')?.value ?? '0', 10);
+    const totalMinutes = hour * 60 + minute;
+
+    if (totalMinutes < 210) return 'Happy Midnight!'; // 12:00 AM - 3:29 AM
+    if (totalMinutes < 720) return 'Good Morning!'; // 3:30 AM - 11:59 AM
+    if (totalMinutes < 1020) return 'Good Afternoon!'; // 12:00 PM - 4:59 PM
+    return 'Good Evening!'; // 5:00 PM - 11:59 PM
   } catch {
     return 'Good Afternoon!';
   }
