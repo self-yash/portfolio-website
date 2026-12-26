@@ -76,12 +76,15 @@ export default function App() {
     }
   }, [isSiteLoaded]);
 
-  // High-performance Hero section custom circle cursor (zero React re-renders, 0ms lag)
+  // High-performance Hero section custom circle cursor (zero React re-renders, GPU-only tracking)
   const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorDotRef = useRef<HTMLDivElement>(null);
   const isSiteLoadedRef = useRef(isSiteLoaded);
   const lastMousePosRef = useRef<{ x: number; y: number } | null>(null);
 
   const aboutTopRef = useRef(800);
+  const windowHeightRef = useRef(800);
+  windowHeightRef.current = windowHeight;
 
   useEffect(() => {
     const updateAboutTop = () => {
@@ -103,7 +106,7 @@ export default function App() {
     if (isSiteLoaded && cursorRef.current && lastMousePosRef.current && window.innerWidth >= 768) {
       const { x, y } = lastMousePosRef.current;
       cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      const inHero = y < aboutTopRef.current && y >= 0 && y <= windowHeight;
+      const inHero = y < aboutTopRef.current && y >= 0 && y <= windowHeightRef.current;
       if (inHero) {
         cursorRef.current.style.opacity = '1';
       }
@@ -112,16 +115,28 @@ export default function App() {
 
   useEffect(() => {
     const cursor = cursorRef.current;
-    if (!cursor) return;
+    const dot = cursorDotRef.current;
+    if (!cursor || !dot) return;
 
     let isVisible = false;
     let isClickable = false;
+    let lastTarget: EventTarget | null = null;
+    let lastTargetClickable = false;
+    let isDesktop = window.innerWidth >= 768;
+
+    const handleResize = () => {
+      isDesktop = window.innerWidth >= 768;
+      if (!isDesktop && isVisible) {
+        isVisible = false;
+        cursor.style.opacity = '0';
+      }
+    };
 
     const handleGlobalMouseMove = (e: MouseEvent) => {
       lastMousePosRef.current = { x: e.clientX, y: e.clientY };
 
       // Disable custom cursor on mobile / touch screens or while page is still loading
-      if (window.innerWidth < 768 || !isSiteLoadedRef.current) {
+      if (!isDesktop || !isSiteLoadedRef.current) {
         if (isVisible) {
           cursor.style.opacity = '0';
           isVisible = false;
@@ -132,41 +147,32 @@ export default function App() {
       // 1. Instant 0-latency hardware GPU position tracking
       cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
 
-      // 2. Check if pointer is over the hero section (cached offset ensures zero DOM reflows at 240Hz / 1000Hz gaming mice)
-      const inHero = e.clientY < aboutTopRef.current && e.clientY >= 0 && e.clientY <= windowHeight;
+      // 2. Check if pointer is over the hero section (cached refs ensure zero DOM reflows)
+      const inHero = e.clientY < aboutTopRef.current && e.clientY >= 0 && e.clientY <= windowHeightRef.current;
 
       if (inHero !== isVisible) {
         isVisible = inHero;
         cursor.style.opacity = inHero ? '1' : '0';
       }
 
-      // 3. Scale up ring when hovering clickable elements or dragging lanyard
+      // 3. Scale up dot via GPU-only transform (no layout-thrashing width/height/margin changes)
       if (inHero) {
-        const target = e.target as HTMLElement | null;
+        if (e.target !== lastTarget) {
+          lastTarget = e.target;
+          const target = e.target as HTMLElement | null;
+          lastTargetClickable = Boolean(
+            target && target.closest('button, a, [role="button"], [role="tab"], input, textarea, .cursor-pointer')
+          );
+        }
         const isLanyardGrab = document.body.style.cursor === 'grab' || document.body.style.cursor === 'grabbing';
-        const clickable = Boolean(
-          (target && target.closest('button, a, [role="button"], [role="tab"], input, textarea, .cursor-pointer')) || isLanyardGrab
-        );
+        const clickable = lastTargetClickable || isLanyardGrab;
 
         if (clickable !== isClickable) {
           isClickable = clickable;
-          if (clickable) {
-            cursor.style.width = '14px';
-            cursor.style.height = '14px';
-            cursor.style.marginLeft = '-7px';
-            cursor.style.marginTop = '-7px';
-            cursor.style.backgroundColor = '#ffffff';
-            cursor.style.border = 'none';
-            cursor.style.boxShadow = '0 0 10px 2px rgba(255,255,255,0.8), 0 0 0 2px rgba(255,255,255,0.4)';
-          } else {
-            cursor.style.width = '8px';
-            cursor.style.height = '8px';
-            cursor.style.marginLeft = '-4px';
-            cursor.style.marginTop = '-4px';
-            cursor.style.backgroundColor = '#ffffff';
-            cursor.style.border = 'none';
-            cursor.style.boxShadow = '0 0 8px rgba(255,255,255,0.7)';
-          }
+          dot.style.transform = clickable ? 'scale(1.75)' : 'scale(1)';
+          dot.style.boxShadow = clickable
+            ? '0 0 10px 2px rgba(255,255,255,0.8), 0 0 0 1.2px rgba(255,255,255,0.4)'
+            : '0 0 8px rgba(255,255,255,0.7)';
         }
       }
     };
@@ -176,9 +182,11 @@ export default function App() {
       isVisible = false;
     };
 
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('mousemove', handleGlobalMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeaveWindow);
     return () => {
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleGlobalMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeaveWindow);
     };
@@ -702,20 +710,30 @@ export default function App() {
       </AnimatePresence>
 
       {/* Small white circle cursor active when hovering in Hero section (hidden on mobile screens) */}
-      <div 
+      <div
         ref={cursorRef}
-        className="hidden md:block fixed top-0 left-0 pointer-events-none z-[99999] rounded-full bg-white opacity-0"
+        className="hidden md:block fixed top-0 left-0 pointer-events-none z-[99999] opacity-0"
         style={{
           width: '8px',
           height: '8px',
           marginLeft: '-4px',
           marginTop: '-4px',
           transform: 'translate3d(-100px, -100px, 0)',
-          willChange: 'transform',
-          boxShadow: '0 0 8px rgba(255,255,255,0.7)',
-          transition: 'opacity 0.15s ease-out, width 0.15s ease-out, height 0.15s ease-out, margin 0.15s ease-out, box-shadow 0.15s ease-out',
+          willChange: 'transform, opacity',
+          transition: 'opacity 0.15s ease-out',
         }}
-      />
+      >
+        <div
+          ref={cursorDotRef}
+          className="w-full h-full rounded-full bg-white"
+          style={{
+            transform: 'scale(1)',
+            willChange: 'transform',
+            boxShadow: '0 0 8px rgba(255,255,255,0.7)',
+            transition: 'transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease-out',
+          }}
+        />
+      </div>
       {/* Animated circle cursor for Socials and Projects interactive zones */}
       <HoverCursor disabled={isToolboxOpen || isCaseStudyOpen || !isSiteLoaded} />
     </div>

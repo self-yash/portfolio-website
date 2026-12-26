@@ -6,7 +6,7 @@ interface HoverCursorProps {
 
 /**
  * Hardware-accelerated floating flat indigo circle cursor for interactive zones
- * tagged with `data-cursor-label` (e.g., "Case Study", "GitHub").
+ * tagged with `data-cursor-label` (e.g., "GitHub").
  */
 export default function HoverCursor({ disabled = false }: HoverCursorProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -25,6 +25,11 @@ export default function HoverCursor({ disabled = false }: HoverCursorProps) {
     if (!wrapper || !circle || !labelEl) return;
 
     let currentLabel = '';
+    // Start false so the initial hideCursor() on mount/disable ALWAYS resets the DOM,
+    // while subsequent idle mousemoves skip redundant style mutations completely.
+    let isKnownHidden = false;
+    let lastCheckedTarget: EventTarget | null = null;
+    let lastZone: HTMLElement | null = null;
 
     const applyLabel = (rawLabel: string) => {
       const upperLabel = rawLabel.toUpperCase();
@@ -39,25 +44,36 @@ export default function HoverCursor({ disabled = false }: HoverCursorProps) {
       circle.style.marginTop = `${-size / 2}px`;
     };
 
-    const hideCursor = () => {
+    const hideCursor = (force = false) => {
+      if (!force && isKnownHidden) return;
+      isKnownHidden = true;
       activeTargetRef.current = null;
+      lastZone = null;
       circle.style.opacity = '0';
       circle.style.transform = 'scale(0.35)';
     };
 
-    const updateFromPoint = (clientX: number, clientY: number, eventTarget?: EventTarget | null) => {
+    const updateFromPoint = (
+      clientX: number,
+      clientY: number,
+      eventTarget?: EventTarget | null,
+      forceLookup = false
+    ) => {
       if (disabledRef.current || window.innerWidth < 768) {
         hideCursor();
         return;
       }
 
-      wrapper.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
-
-      const el =
-        (eventTarget instanceof Element
-          ? eventTarget
-          : document.elementFromPoint(clientX, clientY)) as Element | null;
-      const zone = el?.closest('[data-cursor-label]') as HTMLElement | null;
+      let zone: HTMLElement | null = lastZone;
+      if (forceLookup || eventTarget !== lastCheckedTarget) {
+        lastCheckedTarget = eventTarget ?? null;
+        const el =
+          (eventTarget instanceof Element
+            ? eventTarget
+            : document.elementFromPoint(clientX, clientY)) as Element | null;
+        zone = (el?.closest('[data-cursor-label]') as HTMLElement | null) ?? null;
+        lastZone = zone;
+      }
 
       if (!zone) {
         hideCursor();
@@ -70,11 +86,17 @@ export default function HoverCursor({ disabled = false }: HoverCursorProps) {
         return;
       }
 
+      // Only update GPU transform when the circle is actually visible/active
+      wrapper.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+
       activeTargetRef.current = zone;
       applyLabel(nextLabel);
 
-      circle.style.opacity = '1';
-      circle.style.transform = 'scale(1)';
+      if (isKnownHidden) {
+        isKnownHidden = false;
+        circle.style.opacity = '1';
+        circle.style.transform = 'scale(1)';
+      }
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -84,30 +106,32 @@ export default function HoverCursor({ disabled = false }: HoverCursorProps) {
 
     const handleScroll = () => {
       if (!lastPointerRef.current) return;
-      updateFromPoint(lastPointerRef.current.x, lastPointerRef.current.y);
+      updateFromPoint(lastPointerRef.current.x, lastPointerRef.current.y, null, true);
     };
 
     const handleCursorUpdateEvent = (e: Event) => {
       if (disabledRef.current) {
-        hideCursor();
+        hideCursor(true);
         return;
       }
       const custom = e as CustomEvent<{ label?: string }>;
       if (custom.detail?.label && activeTargetRef.current) {
         applyLabel(custom.detail.label);
+        isKnownHidden = false;
         circle.style.opacity = '1';
         circle.style.transform = 'scale(1)';
       } else if (lastPointerRef.current) {
-        updateFromPoint(lastPointerRef.current.x, lastPointerRef.current.y);
+        updateFromPoint(lastPointerRef.current.x, lastPointerRef.current.y, null, true);
       }
     };
 
     const handleForceHide = () => {
-      hideCursor();
+      hideCursor(true);
     };
 
+    // Always force DOM reset when effect mounts with disabled=true
     if (disabled) {
-      hideCursor();
+      hideCursor(true);
     }
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -119,7 +143,7 @@ export default function HoverCursor({ disabled = false }: HoverCursorProps) {
     document.addEventListener('visibilitychange', handleForceHide);
 
     return () => {
-      hideCursor();
+      hideCursor(true);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('blur', handleForceHide);
