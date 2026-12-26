@@ -3,7 +3,6 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import coverFileImg from '../assets/images/cover_file.png';
 import landingPageImg from '../assets/images/landing_page.png';
 import { ProjectCaseStudyModal, type ProjectCaseStudy } from './ProjectCaseStudyModal';
-import AnimatedContent from './AnimatedContent';
 
 const PROJECT_CASE_STUDIES: ProjectCaseStudy[] = [
   {
@@ -167,40 +166,46 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
       <div className="relative mx-auto w-full max-w-[1400px] px-6 sm:px-10 md:px-14 lg:px-20 pt-16 sm:pt-20 md:pt-24 pb-8 md:pb-12">
         
         {/* Section Header */}
-        <AnimatedContent
-          distance={40}
-          direction="vertical"
-          duration={0.95}
-          ease="power3.out"
-          blur={10}
-          stagger={0.08}
-          threshold={0.1}
-          className="mb-12 md:mb-16"
-        >
-          <div className="flex items-center gap-2.5 text-black font-['Geist_Mono',monospace] font-normal text-sm md:text-[14px] mb-3">
+        <div className="mb-12 md:mb-16">
+          <motion.div 
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="flex items-center gap-2.5 text-black font-['Geist_Mono',monospace] font-normal text-sm md:text-[14px] mb-3"
+          >
             {/* Glowing Dot: Perfect circle with blur set to 3 and 50% opacity shadow (smaller size) */}
             <span 
               className="w-1 h-1 rounded-full bg-black shrink-0" 
               style={{ boxShadow: '0 0 3px rgba(0, 0, 0, 0.5)' }}
             />
             <span>Projects</span>
-          </div>
-          <h2 className="text-4xl sm:text-5xl md:text-[54px] lg:text-[60px] font-['Cal_Sans',sans-serif] font-normal tracking-tight text-black leading-[1.05]">
+          </motion.div>
+          <motion.h2 
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+            className="text-4xl sm:text-5xl md:text-[54px] lg:text-[60px] font-['Cal_Sans',sans-serif] font-normal tracking-tight text-black leading-[1.05]"
+          >
             Things I’ve made.
-          </h2>
-          <h3 className="text-4xl sm:text-5xl md:text-[54px] lg:text-[60px] font-['Cal_Sans',sans-serif] font-normal tracking-tight text-[#757575]/75 leading-[1.05] mt-1">
+          </motion.h2>
+          <motion.h3 
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 }}
+            className="text-4xl sm:text-5xl md:text-[54px] lg:text-[60px] font-['Cal_Sans',sans-serif] font-normal tracking-tight text-[#757575]/75 leading-[1.05] mt-1"
+          >
             Some serious. Some not.
-          </h3>
-        </AnimatedContent>
+          </motion.h3>
+        </div>
 
-        {/* Project 01/03 Card (Sports ERP) */}
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={1}
-          ease="power3.out"
-          blur={10}
-          threshold={0.08}
+        {/* Project 01/02 Card (Sports ERP) - 01/02 animates first, followed by the rest of the section */}
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
@@ -216,15 +221,35 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
             {/* Left Column: 01/02 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
               
-              {/* Index 01/03 */}
-              <div className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1">
+              {/* Index 01/02 (Animates FIRST) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0 } 
+                  }
+                }}
+                className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1"
+              >
                 <span className="font-['Geist_Mono',monospace] font-normal text-[13px] sm:text-[14px] text-[#000000] opacity-[0.69] select-none block leading-none">
                   01/03
                 </span>
-              </div>
+              </motion.div>
 
-              {/* Project Content Block */}
-              <div className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]">
+              {/* Project Content Block (Animates SECOND after 01/02) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                  }
+                }}
+                className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]"
+              >
                 
                 {/* Category: Team Project */}
                 <div className="leading-none pb-0.5">
@@ -309,12 +334,22 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                   ))}
                 </div>
 
-              </div>
+              </motion.div>
 
             </div>
 
-            {/* Right Column: Mac-style Showcase Window Mockup with Project Image */}
-            <div className="lg:col-span-6 w-full lg:mt-[48px]">
+            {/* Right Column: Mac-style Showcase Window Mockup with Project Image (Animates with the rest of the section) */}
+            <motion.div 
+              variants={{
+                hidden: { opacity: 0, y: 42 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0, 
+                  transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                }
+              }}
+              className="lg:col-span-6 w-full lg:mt-[48px]"
+            >
               {/* Box border and shadow animate on hover via the parent `group` */}
               <div className="w-full rounded-2xl border border-[#909090] bg-[#0A1F6E] overflow-hidden relative transition-all duration-300 ease-out group-hover:border-[#4F46E5] group-hover:shadow-[0_0_35px_1px_rgba(79,70,229,0.5)]">
                 
@@ -342,25 +377,31 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                   <span aria-hidden="true">→</span>
                 </span>
               </div>
-            </div>
+            </motion.div>
 
           </div>
           
           {/* Final Divider after the project */}
-          <div className="w-full mt-12 md:mt-16 mb-8">
+          <motion.div 
+            variants={{
+              hidden: { opacity: 0 },
+              visible: { 
+                opacity: 1, 
+                transition: { duration: 0.8, ease: "easeOut", delay: 0.3 } 
+              }
+            }}
+            className="w-full mt-12 md:mt-16 mb-8"
+          >
             <div className="w-full h-[1px] bg-black/30"></div>
-          </div>
+          </motion.div>
           
-        </AnimatedContent>
+        </motion.div>
 
-        {/* Project 02/03 Card (HandFlow) */}
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={1}
-          ease="power3.out"
-          blur={10}
-          threshold={0.08}
+        {/* Project 02/03 Card (HandFlow) - 02/03 animates first, followed by the rest of the section */}
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
@@ -376,15 +417,35 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
             {/* Left Column: 02/03 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
               
-              {/* Index 02/03 */}
-              <div className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1">
+              {/* Index 02/03 (Animates FIRST) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0 } 
+                  }
+                }}
+                className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1"
+              >
                 <span className="font-['Geist_Mono',monospace] font-normal text-[13px] sm:text-[14px] text-[#000000] opacity-[0.69] select-none block leading-none">
                   02/03
                 </span>
-              </div>
+              </motion.div>
 
-              {/* Project Content Block */}
-              <div className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]">
+              {/* Project Content Block (Animates SECOND after 02/03) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                  }
+                }}
+                className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]"
+              >
                 
                 {/* Category: Personal Project */}
                 <div className="leading-none pb-0.5">
@@ -425,12 +486,22 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                 <p className="font-['Geist',sans-serif] font-normal text-[13.5px] sm:text-[14px] leading-relaxed text-[#2D2D2D] mt-8 max-w-lg transition-colors duration-300">
                   HandFlow is a gesture-controlled automation system that enables users to interact with electronic devices through natural hand movements. Using real-time computer vision and machine learning, the system recognizes predefined gestures and translates them into device commands, eliminating the need for physical switches or controllers.
                 </p>
-              </div>
+              </motion.div>
 
             </div>
 
-            {/* Right Column: Tags and Specs Table */}
-            <div className="lg:col-span-6 w-full flex flex-col justify-between h-full lg:pt-[18px]">
+            {/* Right Column: Tags and Specs Table (Animates with the rest of the section) */}
+            <motion.div 
+              variants={{
+                hidden: { opacity: 0, y: 42 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0, 
+                  transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                }
+              }}
+              className="lg:col-span-6 w-full flex flex-col justify-between h-full lg:pt-[18px]"
+            >
               
               {/* Pills / Tags (Top Right Aligned, stacked as requested, moves left on hover) */}
               <div className="flex flex-col items-start lg:items-end gap-2 transition-transform duration-300 ease-out group-hover:-translate-x-[9px]">
@@ -485,25 +556,31 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                 </div>
               </div>
 
-            </div>
+            </motion.div>
 
           </div>
           
           {/* Final Divider after Project 2 */}
-          <div className="w-full mt-12 md:mt-16 mb-8">
+          <motion.div 
+            variants={{
+              hidden: { opacity: 0 },
+              visible: { 
+                opacity: 1, 
+                transition: { duration: 0.8, ease: "easeOut", delay: 0.3 } 
+              }
+            }}
+            className="w-full mt-12 md:mt-16 mb-8"
+          >
             <div className="w-full h-[1px] bg-black/30"></div>
-          </div>
+          </motion.div>
 
-        </AnimatedContent>
+        </motion.div>
 
-        {/* Project 03/03 Card (Portfolio Website) */}
-        <AnimatedContent
-          distance={48}
-          direction="vertical"
-          duration={1}
-          ease="power3.out"
-          blur={10}
-          threshold={0.08}
+        {/* Project 03/03 Card (Portfolio Website) - 03/03 animates first, followed by the rest of the section */}
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
@@ -519,15 +596,35 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
             {/* Left Column: 03/03 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
               
-              {/* Index 03/03 */}
-              <div className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1">
+              {/* Index 03/03 (Animates FIRST) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0 } 
+                  }
+                }}
+                className="shrink-0 pt-[10px] sm:pt-[12px] transition-transform duration-300 ease-out group-hover:-translate-x-1"
+              >
                 <span className="font-['Geist_Mono',monospace] font-normal text-[13px] sm:text-[14px] text-[#000000] opacity-[0.69] select-none block leading-none">
                   03/03
                 </span>
-              </div>
+              </motion.div>
 
-              {/* Project Content Block */}
-              <div className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]">
+              {/* Project Content Block (Animates SECOND after 03/03) */}
+              <motion.div 
+                variants={{
+                  hidden: { opacity: 0, y: 42 },
+                  visible: { 
+                    opacity: 1, 
+                    y: 0, 
+                    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                  }
+                }}
+                className="flex-1 flex flex-col justify-start transition-transform duration-300 ease-out group-hover:translate-x-[9px]"
+              >
                 
                 {/* Category: Personal Project */}
                 <div className="leading-none pb-0.5">
@@ -589,12 +686,22 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                   ))}
                 </div>
 
-              </div>
+              </motion.div>
 
             </div>
 
-            {/* Right Column: Mac-style Showcase Window Mockup with Dropped Landing Page Image */}
-            <div className="lg:col-span-6 w-full lg:mt-[48px]">
+            {/* Right Column: Mac-style Showcase Window Mockup with Dropped Landing Page Image (Animates with the rest of the section) */}
+            <motion.div 
+              variants={{
+                hidden: { opacity: 0, y: 42 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0, 
+                  transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.22 } 
+                }
+              }}
+              className="lg:col-span-6 w-full lg:mt-[48px]"
+            >
               <div className="w-full rounded-2xl border border-[#909090] bg-[#0A1F6E] overflow-hidden relative transition-all duration-300 ease-out group-hover:border-[#4F46E5] group-hover:shadow-[0_0_35px_1px_rgba(79,70,229,0.5)]">
                 
                 {/* Window Title Bar - Exactly matching Sports ERP */}
@@ -621,16 +728,25 @@ export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSecti
                   <span aria-hidden="true">→</span>
                 </span>
               </div>
-            </div>
+            </motion.div>
 
           </div>
           
           {/* Final Divider after the project */}
-          <div className="w-full mt-12 md:mt-16 mb-6 md:mb-7">
+          <motion.div 
+            variants={{
+              hidden: { opacity: 0 },
+              visible: { 
+                opacity: 1, 
+                transition: { duration: 0.8, ease: "easeOut", delay: 0.3 } 
+              }
+            }}
+            className="w-full mt-12 md:mt-16 mb-6 md:mb-7"
+          >
             <div className="w-full h-[1px] bg-black/30"></div>
-          </div>
+          </motion.div>
 
-        </AnimatedContent>
+        </motion.div>
       </div>
       
       {/* Left-to-Right Scrolling Marquee for Tech Stack (Scroll-Linked) - Full Width */}
