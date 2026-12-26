@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Geist:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Geist:wght@200;300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
@@ -172,6 +172,11 @@ body,
   .hero-custom-cursor-area [role="button"],
   .hero-custom-cursor-area [role="tab"],
   .hero-custom-cursor-area canvas {
+    cursor: none !important;
+  }
+
+  [data-cursor-label],
+  [data-cursor-label] * {
     cursor: none !important;
   }
 }

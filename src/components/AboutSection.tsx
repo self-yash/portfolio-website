@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Code2, Music, Video, Gamepad2, Send, PenTool, Terminal, Globe, Network, MessageSquare } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { MorphIcon } from 'morphicons/react';
+import { ArrowUpRight as ArrowUpRightData, Copy as CopyData } from 'lucide';
 import ProjectsSection from './ProjectsSection';
 import StackSection from './StackSection';
 import FooterSection from './FooterSection';
@@ -63,19 +65,77 @@ const gameCards: GameCard[] = [
 interface AboutSectionProps {
   isToolboxOpen?: boolean;
   setIsToolboxOpen?: (open: boolean) => void;
+  onCaseStudyOpenChange?: (open: boolean) => void;
+}
+
+function getIstGreeting(): string {
+  try {
+    const hourStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      hour12: false,
+    }).format(new Date());
+    const hour = parseInt(hourStr, 10);
+    if (hour >= 5 && hour < 12) return 'Good Morning!';
+    if (hour >= 12 && hour < 17) return 'Good Afternoon!';
+    if (hour >= 17 && hour < 21) return 'Good Evening!';
+    return 'Good Night!';
+  } catch {
+    return 'Good Afternoon!';
+  }
 }
 
 export default function AboutSection({
   isToolboxOpen: externalIsToolboxOpen,
   setIsToolboxOpen: externalSetIsToolboxOpen,
+  onCaseStudyOpenChange,
 }: AboutSectionProps = {}) {
   const [internalIsToolboxOpen, setInternalIsToolboxOpen] = useState(false);
   const isToolboxOpen = externalIsToolboxOpen !== undefined ? externalIsToolboxOpen : internalIsToolboxOpen;
   const setIsToolboxOpen = externalSetIsToolboxOpen || setInternalIsToolboxOpen;
   const [triggerRect, setTriggerRect] = useState<DOMRect | null>(null);
   const [isGamesHovered, setIsGamesHovered] = useState(false);
+  const [greeting, setGreeting] = useState<string>(getIstGreeting);
+  const [discordCopied, setDiscordCopied] = useState(false);
   const toolboxCardRef = useRef<HTMLDivElement>(null);
   const tickerRef = useRef<HTMLDivElement>(null);
+  const discordTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setGreeting(getIstGreeting());
+    const interval = window.setInterval(() => {
+      setGreeting(getIstGreeting());
+    }, 60000);
+    return () => {
+      window.clearInterval(interval);
+      if (discordTimerRef.current) window.clearTimeout(discordTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyDiscord = async () => {
+    const handle = '@festerrrr';
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(handle);
+      } else {
+        const textArea = document.createElement('textarea');
+        textArea.value = handle;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      setDiscordCopied(true);
+      if (discordTimerRef.current) window.clearTimeout(discordTimerRef.current);
+      discordTimerRef.current = window.setTimeout(() => {
+        setDiscordCopied(false);
+      }, 2000);
+    } catch {
+      // ignore clipboard denial gracefully
+    }
+  };
 
   const handleOpenToolbox = () => {
     if (toolboxCardRef.current) {
@@ -149,7 +209,7 @@ export default function AboutSection({
                   Learn more about me!
                 </h3>
                 <div className="font-['Geist',sans-serif] font-normal text-black/70 leading-relaxed max-w-sm text-[14px]">
-                  Good Afternoon!<br/>
+                  {greeting}<br/>
                   I'm Yash Mehta, a final year student at<br/>
                   Sir Padampat Singhania University,<br/>
                   Udaipur
@@ -406,13 +466,41 @@ export default function AboutSection({
               {/* Socials Grid Card - Scaled proportional height: 116px with crisp #757575 border and 18px radius */}
               <div className="grid grid-cols-2 grid-rows-2 bg-[#F8F8F9] rounded-[18px] overflow-hidden border border-[#757575] h-[116px]">
                 {/* Discord */}
-                <a 
-                  href="#" 
-                  className="px-4 py-2 border-r border-b border-[#757575] hover:bg-white transition-colors group flex items-center justify-between"
+                <button 
+                  type="button"
+                  onClick={handleCopyDiscord}
+                  onMouseLeave={() => {
+                    if (discordTimerRef.current) window.clearTimeout(discordTimerRef.current);
+                    setDiscordCopied(false);
+                  }}
+                  aria-label="Copy Discord handle @festerrrr"
+                  className="px-4 py-2 border-r border-b border-[#757575] hover:bg-white transition-colors group flex items-center justify-between cursor-pointer text-left bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4F46E5]"
                 >
                   <div className="flex flex-col justify-center gap-[6px]">
-                    <span className="inline-flex items-center gap-1.5 text-[#5B5B5B] font-['Geist',sans-serif] font-normal text-[9px] tracking-[0.06em] leading-none h-[9px]">
-                      <span>DISCORD</span>
+                    <span className="inline-flex items-center gap-1.5 text-[#5B5B5B] font-['Geist',sans-serif] font-normal text-[9px] tracking-[0.06em] leading-none h-[9px] overflow-hidden">
+                      <span className="inline-grid items-center">
+                        <span className="col-start-1 row-start-1 invisible select-none pointer-events-none" aria-hidden="true">
+                          DISCORD
+                        </span>
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.span
+                            key={discordCopied ? 'copied' : 'discord'}
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -5 }}
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                            className={`col-start-1 row-start-1 whitespace-nowrap ${
+                              discordCopied
+                                ? 'flex w-full justify-between text-[#4F46E5] font-medium tracking-normal'
+                                : 'inline-block'
+                            }`}
+                          >
+                            {discordCopied
+                              ? 'COPIED!'.split('').map((char, idx) => <span key={idx}>{char}</span>)
+                              : 'DISCORD'}
+                          </motion.span>
+                        </AnimatePresence>
+                      </span>
                       <svg 
                         viewBox="-1 -1 258 201" 
                         fill="#5B5B5B" 
@@ -425,15 +513,17 @@ export default function AboutSection({
                       @festerrrr
                     </div>
                   </div>
-                  <svg 
-                    viewBox="0 0 24 24" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    className="w-5 h-5 text-black stroke-[1.4] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ml-2"
-                  >
-                    <path d="M7 17L17 7M17 7H9M17 7V15" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
+                  <MorphIcon
+                    icon={discordCopied ? CopyData : ArrowUpRightData}
+                    size={20}
+                    strokeWidth={1.4}
+                    className={`shrink-0 ml-2 transition-all ${
+                      discordCopied
+                        ? 'text-[#4F46E5]'
+                        : 'text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                    }`}
+                  />
+                </button>
 
                 {/* GitHub */}
                 <a 
@@ -573,7 +663,7 @@ export default function AboutSection({
       </div>
 
       {/* Projects Section */}
-      <ProjectsSection />
+      <ProjectsSection onCaseStudyOpenChange={onCaseStudyOpenChange} />
 
       {/* Stack Section */}
       <StackSection />

@@ -1,11 +1,117 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import coverFileImg from '../assets/images/cover_file.png';
 import landingPageImg from '../assets/images/landing_page.png';
+import { ProjectCaseStudyModal, type ProjectCaseStudy } from './ProjectCaseStudyModal';
 
-export default function ProjectsSection() {
+const PROJECT_CASE_STUDIES: ProjectCaseStudy[] = [
+  {
+    id: 'sports-erp',
+    index: '01/03',
+    category: 'TEAM PROJECT',
+    title: 'Sports ERP',
+    summary:
+      'Sports ERP is an end-to-end sports facility management platform that centralizes scheduling, equipment allocation, user management, and activity tracking into a unified system.',
+    repoUrl: 'https://github.com/spsusports/SPSU-SportsERP-DevDocs',
+    repoLabel: 'GitHub',
+    image: coverFileImg,
+    imageAlt: 'Sports ERP Platform Showcase',
+    imageBg: '#0A1F6E',
+    specs: [
+      { label: 'ROLE', value: 'UI/UX & Visual Designer' },
+      { label: 'IMPACT', value: 'Designed intuitive user flows for sports operations' },
+      { label: 'CRAFT', value: 'Figma-driven design system and product showcases' },
+    ],
+    tags: ['Figma', 'After Effects', 'Prototyping', 'Wireframing'],
+    sections: [
+      {
+        heading: 'The Problem',
+        body: 'Managing university sports venues, equipment checkout, player participation, and staff schedules across disconnected tools creates friction for both coordinators and students.',
+      },
+      {
+        heading: 'The Approach',
+        body: 'Mapped clear role-based workflows in Figma before translating them into a structured design system and interactive prototypes covering bookings, resource allocation, and tracking views.',
+      },
+    ],
+    highlights: [
+      'Centralized booking, equipment allocation, and activity tracking into unified operational flows.',
+      'Structured role-based access views tailored for different campus sports stakeholders.',
+      'Built a cohesive Figma design system and motion showcases to communicate the product clearly.',
+    ],
+  },
+  {
+    id: 'handflow',
+    index: '02/03',
+    category: 'PERSONAL PROJECT',
+    title: 'HandFlow',
+    summary:
+      'HandFlow is a gesture-controlled automation system that enables users to interact with electronic devices through natural hand movements using real-time computer vision and machine learning.',
+    repoUrl: 'https://github.com/Self-nasu/HandFlow',
+    repoLabel: 'GitHub',
+    specs: [
+      { label: 'ROLE', value: 'Dataset Curator' },
+      { label: 'IMPACT', value: 'Improved gesture recognition reliability' },
+      { label: 'TECH', value: 'MediaPipe, Python, ESP32 & Computer Vision' },
+    ],
+    tags: ['Hand Model', 'AI', 'Computer Vision', 'MediaPipe', 'ESP32'],
+    sections: [
+      {
+        heading: 'The Problem',
+        body: 'Real-time hand gesture control breaks down quickly when training data lacks variety in lighting, angles, and hand poses—causing misfires and unreliable device triggers.',
+      },
+      {
+        heading: 'The Approach',
+        body: 'Curated and refined the hand-gesture dataset feeding into MediaPipe and Python inference pipelines so predefined gestures map reliably to ESP32 hardware commands.',
+      },
+    ],
+    highlights: [
+      'Curated structured gesture datasets to strengthen real-world recognition accuracy.',
+      'Bridged computer vision gesture classification directly with ESP32 device automation.',
+      'Enabled touchless control without requiring physical switches or handheld controllers.',
+    ],
+  },
+  {
+    id: 'portfolio-website',
+    index: '03/03',
+    category: 'PERSONAL PROJECT',
+    title: 'Portfolio Website',
+    summary:
+      'A minimalist, typography-driven personal portfolio designed and engineered to showcase design craft, system engineering, and interactive projects with fluid micro-interactions.',
+    image: landingPageImg,
+    imageAlt: 'Portfolio Website Showcase',
+    imageBg: '#0A1F6E',
+    specs: [
+      { label: 'ROLE', value: 'Design & Development' },
+      { label: 'IMPACT', value: 'High-performance personal brand & visual system' },
+      { label: 'CRAFT', value: 'Editorial typography, motion physics & responsive layout' },
+    ],
+    tags: ['Figma', 'React', 'TypeScript', 'Tailwind CSS', 'Motion'],
+    sections: [
+      {
+        heading: 'Design Direction',
+        body: 'Paired a sharp monochrome editorial grid with expressive display typography, subtle glass surfaces, and restrained indigo accents to keep projects and craft front and center.',
+      },
+      {
+        heading: 'Engineering Details',
+        body: 'Built with React, TypeScript, Lenis smooth scrolling, scroll-linked velocity marquees, a physics-based 3D lanyard badge, and an interactive WebGL shader hero backdrop.',
+      },
+    ],
+    highlights: [
+      'Custom 3D interactive lanyard badge with rope physics and responsive anchor alignment.',
+      'Scroll-linked typographic marquees and fluid spring transitions across every section.',
+      'Cohesive component system spanning the Toolbox hardware drawer, Stack bars, and case-study modals.',
+    ],
+  },
+];
+
+interface ProjectsSectionProps {
+  onCaseStudyOpenChange?: (open: boolean) => void;
+}
+
+export default function ProjectsSection({ onCaseStudyOpenChange }: ProjectsSectionProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const marqueeRef = useRef<HTMLDivElement>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const { scrollYProgress } = useScroll({
     target: marqueeRef,
     offset: ["start end", "end start"]
@@ -13,6 +119,46 @@ export default function ProjectsSection() {
 
   // Left-to-right scroll-linked motion directly bound to scroll progress
   const x = useTransform(scrollYProgress, [0, 1], ["-100%", "-5%"]);
+
+  const selectedIndex = PROJECT_CASE_STUDIES.findIndex((p) => p.id === selectedProjectId);
+  const selectedProject = selectedIndex >= 0 ? PROJECT_CASE_STUDIES[selectedIndex] : null;
+  const hasPrevProject = selectedIndex > 0;
+  const hasNextProject = selectedIndex >= 0 && selectedIndex < PROJECT_CASE_STUDIES.length - 1;
+
+  React.useEffect(() => {
+    onCaseStudyOpenChange?.(Boolean(selectedProjectId));
+  }, [selectedProjectId, onCaseStudyOpenChange]);
+
+  const openProject = useCallback((projectId: string) => {
+    window.dispatchEvent(new Event('custom-cursor-hide'));
+    setSelectedProjectId(projectId);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedProjectId(null);
+  }, []);
+
+  const handleNavigateModal = useCallback((direction: 'prev' | 'next') => {
+    setSelectedProjectId((currentId) => {
+      if (!currentId) return null;
+      const idx = PROJECT_CASE_STUDIES.findIndex((p) => p.id === currentId);
+      if (idx === -1) return null;
+      if (direction === 'next' && idx < PROJECT_CASE_STUDIES.length - 1) {
+        return PROJECT_CASE_STUDIES[idx + 1].id;
+      }
+      if (direction === 'prev' && idx > 0) {
+        return PROJECT_CASE_STUDIES[idx - 1].id;
+      }
+      return currentId;
+    });
+  }, []);
+
+  const handleCardKeyDown = (e: React.KeyboardEvent, projectId: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openProject(projectId);
+    }
+  };
 
   return (
     <div ref={containerRef} id="projects" className="relative w-full border-t border-[#757575] bg-[#E5E5E5] text-black">
@@ -63,7 +209,14 @@ export default function ProjectsSection() {
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
-          <div className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open Sports ERP case study"
+            onClick={() => openProject('sports-erp')}
+            onKeyDown={(e) => handleCardKeyDown(e, 'sports-erp')}
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5E5E5]"
+          >
             
             {/* Left Column: 01/02 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
@@ -105,19 +258,21 @@ export default function ProjectsSection() {
                   </span>
                 </div>
 
-                {/* Title & Arrow Link */}
-                <a 
+                {/* Title & Arrow Link (hover highlight & arrow animation strictly scoped here) */}
+                <a
                   href="https://github.com/spsusports/SPSU-SportsERP-DevDocs"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-fit inline-flex flex-col items-start cursor-pointer group/title"
+                  data-cursor-label="GitHub"
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-fit inline-flex flex-col items-start cursor-pointer group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm"
                 >
                   {/* Title in Geist Medium */}
                   <h4 className="-mt-[2px] text-3xl sm:text-4xl md:text-[40px] font-['Geist',sans-serif] font-medium text-black tracking-tight leading-tight transition-colors duration-300 group-hover/title:text-[#4F46E5]">
                     Sports ERP
                   </h4>
 
-                  {/* Directional Arrow (Rotates left and shifts extra right on hover) */}
+                  {/* Directional Arrow (Rotates left and shifts extra right when hovering the project tile) */}
                   <div className="mt-2 mb-6 text-[#4F46E5] inline-block origin-bottom-left transition-transform duration-300 ease-out group-hover:-rotate-5 group-hover:translate-x-[3px]">
                     <svg 
                       className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 stroke-[1.6px]" 
@@ -216,6 +371,12 @@ export default function ProjectsSection() {
                 </div>
 
               </div>
+              <div className="flex justify-end mt-3">
+                <span className="inline-flex items-center gap-1.5 font-['Geist_Mono',monospace] text-[11px] uppercase tracking-[0.1em] text-[#4F46E5] md:opacity-0 md:translate-y-1 transition-all duration-300 ease-out md:group-hover:opacity-100 md:group-hover:translate-y-0 select-none">
+                  <span>Know More</span>
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
             </motion.div>
 
           </div>
@@ -244,7 +405,14 @@ export default function ProjectsSection() {
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
-          <div className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open HandFlow case study"
+            onClick={() => openProject('handflow')}
+            onKeyDown={(e) => handleCardKeyDown(e, 'handflow')}
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5E5E5]"
+          >
             
             {/* Left Column: 02/03 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
@@ -286,17 +454,19 @@ export default function ProjectsSection() {
                   </span>
                 </div>
 
-                {/* Title and Arrow with Project Link */}
-                <a 
+                {/* Title and Arrow Link (hover highlight & arrow animation strictly scoped here) */}
+                <a
                   href="https://github.com/Self-nasu/HandFlow"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 -mt-[2px] w-fit cursor-pointer group/title"
+                  data-cursor-label="GitHub"
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center gap-4 -mt-[2px] w-fit cursor-pointer group/title focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm"
                 >
                   <h4 className="text-3xl sm:text-4xl md:text-[40px] font-['Geist',sans-serif] font-medium text-black tracking-tight leading-tight transition-colors duration-300 group-hover/title:text-[#4F46E5]">
                     HandFlow
                   </h4>
-                  {/* Directional Arrow (Moves top-right on hover) */}
+                  {/* Directional Arrow (Moves top-right when hovering the project tile) */}
                   <div className="text-[#4F46E5] transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-hover:translate-x-[3px]">
                     <svg 
                       className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 stroke-[1.6px]" 
@@ -350,30 +520,38 @@ export default function ProjectsSection() {
                 </div>
               </div>
 
-              {/* Key Specs Table (Bottom Aligned, narrower width, values moved closer, moves left on hover) */}
-              <div className="w-full lg:w-[65%] lg:ml-auto border-t border-black/15 flex flex-col text-[13px] mt-12 lg:mt-[70px] transition-transform duration-300 ease-out group-hover:-translate-x-[9px]">
-                <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
-                  <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
-                    ROLE
-                  </span>
-                  <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
-                    Dataset Curator
-                  </span>
+              <div className="w-full lg:w-[65%] lg:ml-auto mt-12 lg:mt-[70px] transition-transform duration-300 ease-out group-hover:-translate-x-[9px]">
+                {/* Key Specs Table (Bottom Aligned, narrower width, values moved closer, moves left on hover) */}
+                <div className="w-full border-t border-black/15 flex flex-col text-[13px]">
+                  <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
+                    <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
+                      ROLE
+                    </span>
+                    <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
+                      Dataset Curator
+                    </span>
+                  </div>
+                  <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
+                    <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
+                      IMPACT
+                    </span>
+                    <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
+                      Improved gesture recognition reliability
+                    </span>
+                  </div>
+                  <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
+                    <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
+                      TECH
+                    </span>
+                    <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
+                      MediaPipe, Python, ESP32 & Computer Vision
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
-                  <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
-                    IMPACT
-                  </span>
-                  <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
-                    Improved gesture recognition reliability
-                  </span>
-                </div>
-                <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
-                  <span className="w-16 shrink-0 font-['Geist_Mono',monospace] font-normal text-[11px] text-[#4F46E5] uppercase tracking-wider">
-                    TECH
-                  </span>
-                  <span className="flex-1 text-center font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
-                    MediaPipe, Python, ESP32 & Computer Vision
+                <div className="flex justify-end mt-3">
+                  <span className="inline-flex items-center gap-1.5 font-['Geist_Mono',monospace] text-[11px] uppercase tracking-[0.1em] text-[#4F46E5] md:opacity-0 md:translate-y-1 transition-all duration-300 ease-out md:group-hover:opacity-100 md:group-hover:translate-y-0 select-none">
+                    <span>Know More</span>
+                    <span aria-hidden="true">→</span>
                   </span>
                 </div>
               </div>
@@ -406,7 +584,14 @@ export default function ProjectsSection() {
           className="w-full pt-2"
         >
           {/* Add group class for hover targeting across the entire project block */}
-          <div className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open Portfolio Website case study"
+            onClick={() => openProject('portfolio-website')}
+            onKeyDown={(e) => handleCardKeyDown(e, 'portfolio-website')}
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-[120px] items-start cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5E5E5]"
+          >
             
             {/* Left Column: 03/03 on the far left, aligned with header, and details on right */}
             <div className="lg:col-span-6 flex items-start gap-5 sm:gap-8">
@@ -448,10 +633,10 @@ export default function ProjectsSection() {
                   </span>
                 </div>
 
-                {/* Title (Non-clickable, no link, no hover color change) */}
-                <div className="w-fit flex flex-col items-start mb-6">
+                {/* Title (hover highlight strictly scoped to title itself) */}
+                <div className="w-fit flex flex-col items-start mb-6 group/title">
                   {/* Title in Geist Medium */}
-                  <h4 className="-mt-[2px] text-3xl sm:text-4xl md:text-[40px] font-['Geist',sans-serif] font-medium text-black tracking-tight leading-tight select-none">
+                  <h4 className="-mt-[2px] text-3xl sm:text-4xl md:text-[40px] font-['Geist',sans-serif] font-medium text-black tracking-tight leading-tight select-none transition-colors duration-300 group-hover/title:text-[#4F46E5]">
                     Portfolio Website
                   </h4>
                 </div>
@@ -468,7 +653,7 @@ export default function ProjectsSection() {
                       ROLE
                     </span>
                     <span className="font-['Geist',sans-serif] font-normal text-black text-[13.5px]">
-                      Design & Frontend Development
+                      Design & Development
                     </span>
                   </div>
                   <div className="flex items-center py-2.5 border-b border-black/15 transition-colors duration-300">
@@ -536,6 +721,12 @@ export default function ProjectsSection() {
                   />
                 </div>
 
+              </div>
+              <div className="flex justify-end mt-3">
+                <span className="inline-flex items-center gap-1.5 font-['Geist_Mono',monospace] text-[11px] uppercase tracking-[0.1em] text-[#4F46E5] md:opacity-0 md:translate-y-1 transition-all duration-300 ease-out md:group-hover:opacity-100 md:group-hover:translate-y-0 select-none">
+                  <span>Know More</span>
+                  <span aria-hidden="true">→</span>
+                </span>
               </div>
             </motion.div>
 
@@ -606,6 +797,14 @@ export default function ProjectsSection() {
           ))}
         </motion.div>
       </div>
+
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        hasPrev={hasPrevProject}
+        hasNext={hasNextProject}
+        onClose={handleCloseModal}
+        onNavigate={handleNavigateModal}
+      />
 
     </div>
   );

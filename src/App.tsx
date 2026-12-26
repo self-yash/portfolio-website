@@ -9,6 +9,7 @@ import AboutSection from './components/AboutSection';
 import GlassSurface from './components/GlassSurface';
 import Lanyard from './components/Lanyard';
 import PageLoader from './components/PageLoader';
+import HoverCursor from './components/HoverCursor';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
@@ -41,6 +42,7 @@ export default function App() {
   const [windowHeight, setWindowHeight] = useState(800);
   const [showAboutNavbar, setShowAboutNavbar] = useState(false);
   const [isToolboxOpen, setIsToolboxOpen] = useState(false);
+  const [isCaseStudyOpen, setIsCaseStudyOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'home' | 'about' | 'projects' | 'stack'>('home');
   const [isSiteLoaded, setIsSiteLoaded] = useState(false);
   const [isLanyardReady, setIsLanyardReady] = useState(false);
@@ -449,26 +451,26 @@ export default function App() {
           }}
         >
           {/* Navbar */}
-          <nav aria-label="Main Navigation" className="absolute top-0 left-0 w-full z-40 flex items-center justify-between px-8 py-6 md:px-16 md:py-8 pointer-events-auto">
+          <nav aria-label="Main Navigation" className="absolute top-0 left-0 w-full z-40 flex flex-col items-center gap-3 md:flex-row md:items-center md:justify-between px-4 py-5 sm:px-8 sm:py-6 md:px-16 md:py-8 pointer-events-auto">
             <button 
               onClick={scrollToHome}
-              className="text-[16px] md:text-[18px] lg:text-[20px] font-['Giordani_Registry','GIORDANI_Registry',serif] tracking-normal uppercase flex-1 cursor-pointer select-none transition-opacity hover:opacity-80 leading-none text-left bg-transparent border-0 p-0 text-white rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-4 focus-visible:ring-offset-black/50"
+              className="text-[15px] md:text-[18px] lg:text-[20px] font-['Giordani_Registry','GIORDANI_Registry',serif] tracking-normal uppercase md:flex-1 cursor-pointer select-none transition-opacity hover:opacity-80 leading-none md:text-left text-center bg-transparent border-0 p-0 text-white rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-4 focus-visible:ring-offset-black/50"
               aria-label="Yash Mehta - scroll to top"
             >
               Yash Mehta
             </button>
             
-            {/* Glass Pill */}
+            {/* Glass Pill (compact on mobile, full on desktop) */}
             <motion.div 
               initial={{ y: -40, scale: 0.9, opacity: 0, filter: "blur(10px)" }}
               animate={isSiteLoaded ? { y: 0, scale: 1, opacity: 1, filter: "blur(0px)" } : { y: -40, scale: 0.9, opacity: 0, filter: "blur(10px)" }}
               transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.2 }}
-              className="hidden md:flex flex-1 justify-center z-50"
+              className="flex md:flex-1 justify-center z-50 max-w-full"
             >
-              <div role="tablist" aria-label="Sections" className="flex items-center gap-1 p-1 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[15px] font-['Geist_Mono',monospace] font-bold">
+              <div role="tablist" aria-label="Sections" className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[12px] sm:text-[14px] md:text-[15px] font-['Geist_Mono',monospace] font-bold max-w-full overflow-x-auto">
                 <button 
                   onClick={scrollToHome}
-                  className={`px-5 py-2 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
                     activeSection === 'home'
                       ? "border border-white/20 border-r-white/80 bg-[linear-gradient(90deg,rgba(255,255,255,0.05),rgba(255,255,255,0.15))] backdrop-blur-3xl shadow-[inset_-1px_0_1px_rgba(255,255,255,0.8),inset_0_0_10px_rgba(255,255,255,0.1)] text-white"
                       : "border border-transparent hover:bg-white/5 text-white/80 hover:text-white"
@@ -479,7 +481,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={scrollToAbout}
-                  className={`px-5 py-2 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
                     activeSection === 'about'
                       ? "border border-white/20 border-r-white/80 bg-[linear-gradient(90deg,rgba(255,255,255,0.05),rgba(255,255,255,0.15))] backdrop-blur-3xl shadow-[inset_-1px_0_1px_rgba(255,255,255,0.8),inset_0_0_10px_rgba(255,255,255,0.1)] text-white"
                       : "border border-transparent hover:bg-white/5 text-white/80 hover:text-white"
@@ -490,7 +492,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={scrollToProject}
-                  className={`px-5 py-2 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
                     activeSection === 'projects'
                       ? "border border-white/20 border-r-white/80 bg-[linear-gradient(90deg,rgba(255,255,255,0.05),rgba(255,255,255,0.15))] backdrop-blur-3xl shadow-[inset_-1px_0_1px_rgba(255,255,255,0.8),inset_0_0_10px_rgba(255,255,255,0.1)] text-white"
                       : "border border-transparent hover:bg-white/5 text-white/80 hover:text-white"
@@ -501,7 +503,7 @@ export default function App() {
                 </button>
                 <button 
                   onClick={scrollToStack}
-                  className={`px-5 py-2 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
+                  className={`px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 rounded-full transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 ${
                     activeSection === 'stack'
                       ? "border border-white/20 border-r-white/80 bg-[linear-gradient(90deg,rgba(255,255,255,0.05),rgba(255,255,255,0.15))] backdrop-blur-3xl shadow-[inset_-1px_0_1px_rgba(255,255,255,0.8),inset_0_0_10px_rgba(255,255,255,0.1)] text-white"
                       : "border border-transparent hover:bg-white/5 text-white/80 hover:text-white"
@@ -515,7 +517,6 @@ export default function App() {
             
             {/* Right side placeholder to balance flex */}
             <div className="hidden md:block flex-1"></div>
-            <div className="md:hidden w-8"></div>
           </nav>
 
           {/* Main Content */}
@@ -604,12 +605,16 @@ export default function App() {
 
       {/* About Section (Slides up over hero on scroll) */}
       <div ref={aboutRef} className="relative z-10 w-full shadow-[0_-15px_35px_rgba(0,0,0,0.28)]">
-        <AboutSection isToolboxOpen={isToolboxOpen} setIsToolboxOpen={setIsToolboxOpen} />
+        <AboutSection
+          isToolboxOpen={isToolboxOpen}
+          setIsToolboxOpen={setIsToolboxOpen}
+          onCaseStudyOpenChange={setIsCaseStudyOpen}
+        />
       </div>
 
-      {/* Floating Navbar (exact same glass pill as hero) that animates in from top center after 1.5-second delay when scrolled to 2nd portion - hides when toolbox overlay is open */}
+      {/* Floating Navbar (exact same glass pill as hero) that animates in from top center after 1.5-second delay when scrolled to 2nd portion - hides when toolbox or case study overlay is open */}
       <AnimatePresence>
-        {showAboutNavbar && !isToolboxOpen && (
+        {showAboutNavbar && !isToolboxOpen && !isCaseStudyOpen && (
           <motion.div
             key="about-fixed-navbar"
             initial={{ y: -60, x: "-50%", opacity: 0 }}
@@ -711,6 +716,8 @@ export default function App() {
           transition: 'opacity 0.15s ease-out, width 0.15s ease-out, height 0.15s ease-out, margin 0.15s ease-out, box-shadow 0.15s ease-out',
         }}
       />
+      {/* Animated circle cursor for Socials and Projects interactive zones */}
+      <HoverCursor disabled={isToolboxOpen || isCaseStudyOpen || !isSiteLoaded} />
     </div>
   );
 }

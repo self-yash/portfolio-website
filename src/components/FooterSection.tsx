@@ -177,7 +177,19 @@ export default function FooterSection() {
               {/* Back to Top Button */}
               <button 
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => {
+                  const lenis = (window as unknown as {
+                    __lenis?: { scrollTo?: (target: number, opts?: { duration?: number; easing?: (t: number) => number }) => void };
+                  }).__lenis;
+                  if (lenis && typeof lenis.scrollTo === 'function') {
+                    lenis.scrollTo(0, {
+                      duration: 1.6,
+                      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    });
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
                 className="font-['Geist_Mono',monospace] text-[13px] md:text-[13.5px] text-[rgba(0,0,0,0.69)] hover:text-[rgba(0,0,0,0.80)] transition-colors duration-200 tracking-tight flex items-center gap-1.5 w-fit group cursor-pointer text-left"
               >
                 <span>BACK TO TOP</span>
